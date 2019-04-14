@@ -17,6 +17,6 @@ but the vectorized version
 def f(x):
     return numpy.sin(x[0]) * numpy.sin(x[1])
 ```
-is shorter, easier to read, and _much_ faster.
+is easier to read and _much_ faster.
  
 If you return an output of shape `(a, n, p)` ("vector"), `(a, b, n, p)` ("matrix") or any length before `(n, p)`, quadpy returns an output of shape `(a,)`, `(a, b)`, etc. as one would expect.
