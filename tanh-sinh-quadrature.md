@@ -1,5 +1,3 @@
-#### tanh-sinh quadrature
-
 The more modern tanh-sinh quadrature is different from all other methods in quadpy in
 that it doesn't exactly integrate any function exactly, not even polynomials of low
 degree. Its tremendous usefulness rather comes from the fact that a wide variety of
