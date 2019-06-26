@@ -1,5 +1,3 @@
-### Classical schemes
-
 With quadpy, it's easy to regenerate classical Gauss quadrature schemes are listed in,
 e.g., [Stroud &
 Secrest](https://books.google.de/books/about/Gaussian_quadrature_formulas.html?id=X7M-AAAAIAAJ).
