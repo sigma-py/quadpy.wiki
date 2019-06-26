@@ -1,5 +1,3 @@
-### Dimensionality of input and output arrays
-
 quadpy is fully vectorized and it gives the user the opportunity to evaluate the function at many points at once. This dramatically increases the speed at which integrals are computed.
 
 The input `x` of a user function `f`
