@@ -1,5 +1,3 @@
-#### Creating your own Gauss quadrature in three simple steps
-
 You have a measure (or, more colloquially speaking, a domain and a nonnegative weight
 function) and would like to generate the matching Gauss quadrature?  Great, here's how
 to do it.
