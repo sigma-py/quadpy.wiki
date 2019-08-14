@@ -4,9 +4,16 @@ Secrest](https://books.google.de/books/about/Gaussian_quadrature_formulas.html?i
 
 Some examples:
 ```python
-scheme = quadpy.line_segment.gauss_legendre(96, mode='mpmath', decimal_places=30)
-scheme = quadpy.e1r2.gauss_hermite(14, mode='mpmath', decimal_places=20)
-scheme = quadpy.e1r.gauss_laguerre(13, mode='mpmath', decimal_places=50)
+from mpmath import mp
+
+mp.dps = 30
+scheme = quadpy.line_segment.gauss_legendre(96, mode="mpmath")
+
+mp.dps = 20
+scheme = quadpy.e1r2.gauss_hermite(14, mode="mpmath")
+
+mp.dps = 50
+scheme = quadpy.e1r.gauss_laguerre(13, mode="mpmath")
 ```
 
 ### Relevant publications
