@@ -7,7 +7,7 @@ points, can be integrated with _arbitrary_ precision.
 import quadpy
 import numpy
 
-val, error_estimate = quadpy.line_segment.tanh_sinh(
+val, error_estimate = quadpy.tanh_sinh(
     lambda x: numpy.exp(x) * numpy.cos(x),
     0,
     numpy.pi / 2,
@@ -28,7 +28,7 @@ import sympy
 
 mp.dps = 50
 
-val, error_estimate = quadpy.line_segment.tanh_sinh(
+val, error_estimate = quadpy.tanh_sinh(
         lambda x: mp.exp(x) * sympy.cos(x),
         0, mp.pi/2,
         1.0e-50,  # !
@@ -49,7 +49,7 @@ import quadpy
 # def f(x):
 #    return 1 / numpy.sqrt(1 - x ** 2)
 
-val, error_estimate = quadpy.line_segment.tanh_sinh_lr(
+val, error_estimate = quadpy.tanh_sinh_lr(
       [lambda x: 1 / numpy.sqrt(-x**2 + 2*x)],  # = 1 / sqrt(1 - (x-1)**2)
       [lambda x: 1 / numpy.sqrt(-x**2 + 2*x)],  # = 1 / sqrt(1 - (-(x-1))**2)
       2,  # length of the interval
