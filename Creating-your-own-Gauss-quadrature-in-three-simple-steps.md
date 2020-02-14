@@ -36,7 +36,10 @@ Some explanations:
       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
       [2/3, 3/5, 4/35, 25/63, 16/99, 49/143, 12/65, 27/85, 64/323, 121/399]
       ```
-    - **Golub-Welsch.** (Only works in floating-point arithmetic.)
+    - **Golub-Welsch.** (Only works in floating-point arithmetic.)  For this, you first need to compute the first `2*N` _moments_ of your measure
+      ```
+      integral(w(x) x^k dx)
+      ```
       ```python
       import quadpy
 
@@ -60,11 +63,7 @@ Some explanations:
       [0.66666667 0.6        0.11428571 0.3968254  0.16161616 0.34265734
        0.18461538 0.31764706 0.19814241 0.30325815]
       ```
-    - **Chebyshev.** For this, you first need to compute the first `2*N` _moments_ of your measure
-      ```
-      integral(w(x) x^k dx)
-      ```
-      You can do that by hand or use
+    - **Chebyshev.** The moments can be used in exact arithmetic here.
       ```python
       import quadpy
 
