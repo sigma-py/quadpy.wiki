@@ -7,97 +7,148 @@ function `x^2` on the interval `[-1, +1]`.
 
 TLDR:
 ```python
-moments = quadpy.tools.integrate(
-    lambda x: [x**(2+k) for k in range(20)],
-    -1, +1
-    )
+import quadpy
+import sympy
+
+
+N = 10
+moments = quadpy.tools.integrate(lambda x: [x ** (2 + k) for k in range(2 * N)], -1, +1)
 alpha, beta = quadpy.tools.chebyshev(moments)
-points, weights = quadpy.tools.scheme_from_rc(alpha, beta, decimal_places=20)
+alpha = [float(sympy.N(a)) for a in alpha]
+beta = [float(sympy.N(b)) for b in beta]
+points, weights = quadpy.tools.scheme_from_rc(alpha, beta)
 ```
 
 Some explanations:
 
-  1. You need to compute the first `2*n` _moments_ of your measure
-     ```
-     integral(w(x) p_k(x) dx)
-     ```
-     with a particular set of polynomials `p_k`. A common choice are the monomials
-     `x^k`. You can do that by hand or use
-     ```python
-     moments = quadpy.tools.integrate(lambda x: [x**(2+k) for k in range(20)], -1, +1)
-     ```
-     ```
-     [2/3, 0, 2/5, 0, 2/7, 0, 2/9, 0, 2/11, 0, 2/13, 0, 2/15, 0, 2/17, 0, 2/19, 0, 2/21, 0]
-     ```
-     Note that the moments have all been computed symbolically here.
+ 1. You first need to compute the recurrence coefficients of the corresponding orthogonal polynomials. There are four ways to do that. They all yield the same result when computing in exact arithmetic (which is the default).
+    - Stieltjes
+      ```python
+      import quadpy
 
-     If you have the moments in floating point (for example because you need to compute
-     the scheme fast), it makes sense to think about the numerical implications here.
-     That's because the map to the recurrence coefficients (step 2) can be _very_
-     ill-conditioned, meaning that small round-off errors can lead to an unusable
-     scheme.  For further computation, it's numerically beneficial if the moments are
-     either 0 or in the same order of magnitude. The above numbers are alright, but if
-     you want to max it out, you could try Legendre polynomials from
-     [orthopy](https://github.com/nschloe/orthopy) for `p_k`:
-     ```python
-     import orthopy
+      N = 10
 
-     def leg_polys(x):
-         return orthopy.line_segment.tree_legendre(x, 20, "monic", symbolic=True)
+      alpha, beta = quadpy.tools.stieltjes(lambda x: x ** 2, -1, 1, N)
+      print(alpha)
+      print(beta)
+      ```
+      ```
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      [2/3, 3/5, 4/35, 25/63, 16/99, 49/143, 12/65, 27/85, 64/323, 121/399]
+      ```
+    - Golub-Welsch. (Only works in floating-point arithmetic.)
+      ```python
+      import quadpy
 
-     moments = quadpy.tools.integrate(
-         lambda x: [x**2 * leg_poly for leg_poly in leg_polys(x)],
-         -1, +1
-     )
-     ```
-     ```
-     [2/3, 0, 8/45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-     ```
-     Better!
+      N = 10
 
-  2. From the moments, we generate the recurrence coefficients of our custom
-     orthogonal polynomials. There are a few choices to accomplish this:
+      moments = quadpy.tools.integrate(lambda x: [x ** (2 + k) for k in range(2 * N + 1)], -1, +1)
+      moments = [float(m) for m in moments]  # convert to floats
+      print(moments)
+      print()
 
-       * `golub_welsch`: uses Cholesky at its core; can be numerically unstable
-       * `stieltjes`: moments not even needed here, but can also be numerically unstable
-       * `chebyshev`: can be used if you chose monomials in the first step; again,
-         potentially numerically unstable
-       * `chebyshev_modified`: to be used if you chose something other than monomials in
-         the first step; stable if the `polynomial_class` was chosen wisely
+      alpha, beta = quadpy.tools.golub_welsch(moments)
+      print(alpha)
+      print(beta)
+      ```
+      ```
+      [0.6666666666666666, 0.0, 0.4, 0.0, 0.2857142857142857, 0.0, 0.2222222222222222, 0.0, 0.18181818181818182, 
+       0.0, 0.15384615384615385, 0.0, 0.13333333333333333, 0.0, 0.11764705882352941, 0.0, 0.10526315789473684,
+       0.0, 0.09523809523809523, 0.0, 0.08695652173913043]
 
-       Since we have computed modified moments in step one, let's use the latter method:
-       ```python
-       _, _, a, b = \
-          orthopy.line_segment.recurrence_coefficients.legendre(20, "monic", symbolic=True)
-       alpha, beta = quadpy.tools.chebyshev_modified(moments, a, b)
-       ```
-       ```
-       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-       [2/3, 3/5, 4/35, 25/63, 16/99, 49/143, 12/65, 27/85, 64/323, 121/399]
-       ```
-       (Note that, since everything is done symbolically in this example, we could have
-       used Stieltjes's or Chebyshev's unmodified method; the results are the same.)
+      [0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+      [0.66666667 0.6        0.11428571 0.3968254  0.16161616 0.34265734
+       0.18461538 0.31764706 0.19814241 0.30325815]
+      ```
+    - Chebyshev. For this, you first need to compute the first `2*N` _moments_ of your measure
+      ```
+      integral(w(x) x^k dx)
+      ```
+      You can do that by hand or use
+      ```python
+      import quadpy
 
-  3. Lastly, we generate the Gauss points and weights from `alpha` and `beta`.  Since
-     symbolic computation can take _very_ long even for small sizes, we convert `alpha`
-     and `beta` to numpy arrays first. (If you need more digits, look at
-     [mpmath](http://mpmath.org/) arrays.)
-     ```python
-     points, weights = quadpy.tools.scheme_from_rc(
-         numpy.array([sympy.N(a) for a in alpha], dtype=float),
-         numpy.array([sympy.N(b) for b in beta], dtype=float),
-         mode='numpy'
-     )
-     ```
-     ```
-     [-0.97822866 -0.8870626  -0.73015201 -0.51909613 -0.26954316  0.26954316
-      0.51909613  0.73015201  0.8870626   0.97822866]
-     ```
-     ```
-     [0.05327099 0.09881669 0.0993154  0.06283658 0.01909367 0.01909367
-      0.06283658 0.0993154  0.09881669 0.05327099]
-     ```
-     Congratulations! Your Gaussian quadrature rule.
+      N = 10
+
+      moments = quadpy.tools.integrate(lambda x: [x ** (2 + k) for k in range(2 * N)], -1, +1)
+      print(moments)
+      print()
+
+      alpha, beta = quadpy.tools.chebyshev(moments)
+      print(alpha)
+      print(beta)
+      ```
+      ```
+      [2/3 0 2/5 0 2/7 0 2/9 0 2/11 0 2/13 0 2/15 0 2/17 0 2/19 0 2/21 0]
+
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      [2/3, 3/5, 4/35, 25/63, 16/99, 49/143, 12/65, 27/85, 64/323, 121/399]
+      ```
+    - Modified Chebyshev. For this, you first need to compute the first `2*N` _modified moments_ of your measure
+      ```
+      integral(w(x) p_k(x) dx)
+      ```
+      with a particular set of orthogonal polynomials `p_k`. A common choice are the Legendre polynomials, here taken from [orthopy](https://github.com/nschloe/orthopy).
+      ```python
+      import orthopy
+      import quadpy
+
+      N = 10
+
+
+      def leg_polys(x):
+          return orthopy.line_segment.tree_legendre(x, 2 * N - 1, "monic", symbolic=True)
+
+
+      moments = quadpy.tools.integrate(
+          lambda x: [x ** 2 * leg_poly for leg_poly in leg_polys(x)], -1, +1
+      )
+      print(moments)
+      print()
+
+      _, _, a, b = orthopy.line_segment.recurrence_coefficients.legendre(
+          2 * N, "monic", symbolic=True
+      )
+      alpha, beta = quadpy.tools.chebyshev_modified(moments, a, b)
+      print(alpha)
+      print(beta)
+      ```
+      ```
+      [2/3 0 8/45 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+
+      [0 0 0 0 0 0 0 0 0 0]
+      [2/3 3/5 4/35 25/63 16/99 49/143 12/65 27/85 64/323 121/399]
+      ```
+
+   _Note:_ If you perform the computation in floating-point arithmetic
+   (for example because you need to compute the scheme fast), it makes sense to think about the numerical implications here.
+   That's because the map from the moments to the recurrence coefficients can be _very_
+   ill-conditioned, meaning that small round-off errors can lead to an unusable
+   scheme. For further computation, it's numerically beneficial if the moments are
+   either 0 or in the same order of magnitude. That is why the flexibility provided by the
+   modified Chebyshev scheme can be important. (Note how almost all moments are 0 there.)
+
+ 2. From the recurrence coefficients, we generate the Gauss points and weights.  Since
+    symbolic computation can take _very_ long even for small sizes, we convert `alpha`
+    and `beta` to numpy float arrays first. (If you need more digits, look at
+    [mpmath](http://mpmath.org/) arrays.)
+    ```python
+    alpha = [float(sympy.N(a)) for a in alpha]
+    beta = [float(sympy.N(b)) for b in beta]
+
+    points, weights = quadpy.tools.scheme_from_rc(alpha, beta)
+    print(points)
+    print(weights)
+    ```
+    ```
+    [-0.97822866 -0.8870626  -0.73015201 -0.51909613 -0.26954316  0.26954316
+     0.51909613  0.73015201  0.8870626   0.97822866]
+    ```
+    ```
+    [0.05327099 0.09881669 0.0993154  0.06283658 0.01909367 0.01909367
+     0.06283658 0.0993154  0.09881669 0.05327099]
+    ```
+    Congratulations! Your Gaussian quadrature rule.
 
 
 ### Related tools
