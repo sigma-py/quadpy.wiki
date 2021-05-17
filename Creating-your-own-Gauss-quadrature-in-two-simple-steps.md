@@ -33,7 +33,7 @@ Some explanations:
       N = 10
 
       alpha, beta, int_1 = orthopy.tools.stieltjes(
-          lambda t, ft: sympy.integrate(ft, (t, -1, 1)), N
+          lambda t, ft: sympy.integrate(t ** 2 * ft, (t, -1, 1)), N
       )
       print(alpha)
       print(beta)
