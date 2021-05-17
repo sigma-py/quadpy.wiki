@@ -76,7 +76,8 @@ Some explanations:
 
       N = 10
 
-      moments = [sympy.S(1 + (-1) ** kk) / (kk + 3) for kk in range(2 * N)]      print(moments)
+      moments = [sympy.S(1 + (-1) ** kk) / (kk + 3) for kk in range(2 * N)]
+      print(moments)
       print()
 
       alpha, beta, int_1 = orthopy.tools.chebyshev(moments)
