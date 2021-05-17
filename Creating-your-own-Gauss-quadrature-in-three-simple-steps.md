@@ -24,7 +24,7 @@ Some explanations:
 
  1. You first need to compute (by hand) the first 2N moments of quadrature,
    $$
-   I_k = \int_{-1}^{1} x^2 x^k\\, dx = \frac{1}{k + 3}
+   I_k = \int_{-1}^{1} x^2 x^k\\, dx = \frac{1 + (-1)^k}{k + 3}
    $$
    (Rendered with [Purple Pi](https://github.com/nschloe/purple-pi?activate).)
    ```python
