@@ -7,7 +7,7 @@ Some examples:
 from mpmath import mp
 
 mp.dps = 30
-scheme = quadpy.line_segment.gauss_legendre(96, mode="mpmath")
+scheme = quadpy.c1.gauss_legendre(96, mode="mpmath")
 
 mp.dps = 20
 scheme = quadpy.e1r2.gauss_hermite(14, mode="mpmath")
