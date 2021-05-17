@@ -172,7 +172,7 @@ Some explanations:
  * The Gautschi test: [As recommended by Gautschi](https://doi.org/10.1007/BF02218441),
    you can test your moment-based scheme with
    ```python
-   err = quadpy.tools.check_coefficients(moments, alpha, beta)
+   err = orthopy.tools.gautschi_test_3(moments, alpha, beta)
    ```
 
 ### Relevant publications
