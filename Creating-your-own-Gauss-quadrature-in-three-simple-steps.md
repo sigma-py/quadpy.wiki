@@ -27,11 +27,11 @@ Some explanations:
    I_k = \int_{-1}^{1} x^2 x^k\\, dx = \frac{1 + (-1)^k}{k + 3}
    $$
    (Rendered with [Purple Pi](https://github.com/nschloe/purple-pi?activate).)
-   ```python
-   import sympy
+    ```python
+    import sympy
 
-   moments = [sympy.S(1 + (-1) ** kk) / (kk + 3) for kk in range(2 * N)]
-   ```
+    moments = [sympy.S(1 + (-1) ** kk) / (kk + 3) for kk in range(2 * N)]
+    ```
 
  2. You then need to compute the recurrence coefficients of the corresponding orthogonal polynomials. There are four ways to do that. They all yield the same result when computing in exact arithmetic (which is the default).
     - **Stieltjes.**
