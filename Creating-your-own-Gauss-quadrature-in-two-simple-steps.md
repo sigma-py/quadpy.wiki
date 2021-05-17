@@ -100,32 +100,37 @@ Some explanations:
       ```python
       import orthopy
       import quadpy
+      import sympy
 
       N = 10
 
 
-      def leg_polys(x):
-          return orthopy.c1.tree_legendre(x, 2 * N - 1, "monic", symbolic=True)
+      x = sympy.Symbol("x")
+      evaluator = orthopy.c1.legendre.Eval(x, "monic")
+      moments = []
+      for _ in range(2 * N):
+          leg = next(evaluator)
+          val = sympy.integrate(x ** 2 * leg, (x, -1, 1))
+          moments.append(val)
 
-
-      moments = quadpy.tools.integrate(
-          lambda x: [x ** 2 * leg_poly for leg_poly in leg_polys(x)], -1, +1
-      )
       print(moments)
       print()
 
-      _, _, a, b = orthopy.line_segment.recurrence_coefficients.legendre(
-          2 * N, "monic", symbolic=True
-      )
-      alpha, beta = quadpy.tools.chebyshev_modified(moments, a, b)
+      rc = orthopy.c1.legendre.RecurrenceCoefficients("monic", symbolic=True)
+      rc = [rc[k] for k in range(2 * N)]
+
+      alpha, beta, int_1 = orthopy.tools.chebyshev_modified(moments, rc)
+
       print(alpha)
       print(beta)
+      print(int_1)
       ```
       ```
       [2/3 0 8/45 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
 
       [0 0 0 0 0 0 0 0 0 0]
       [2/3 3/5 4/35 25/63 16/99 49/143 12/65 27/85 64/323 121/399]
+      2/3
       ```
 
    _Note:_ If you perform the computation in floating-point arithmetic
