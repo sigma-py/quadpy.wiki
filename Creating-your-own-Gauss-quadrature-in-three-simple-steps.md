@@ -1,27 +1,39 @@
-You have a measure (or, more colloquially speaking, a domain and a nonnegative weight
-function) and would like to generate the matching Gauss quadrature?  Great, here's how
-to do it.
+You have a measure (or, more colloquially speaking, a domain and a nonnegative weight function) and would like to generate the matching Gauss quadrature?  Great, here's how to do it.
 
-As an example, let's try and generate the Gauss quadrature with 10 points for the weight
-function `x^2` on the interval `[-1, +1]`.
+As an example, let's try and generate the Gauss quadrature with 10 points for the weight function `x^2` on the interval `[-1, +1]`.
 
 TLDR:
 ```python
+import orthopy
 import quadpy
 import sympy
 
 
 N = 10
-moments = quadpy.tools.integrate(lambda x: [x ** (2 + k) for k in range(2 * N)], -1, +1)
-alpha, beta = quadpy.tools.chebyshev(moments)
+
+# int_{-1}^{+1} x^2 x^k dx
+moments = [sympy.S(1 + (-1) ** kk) / (kk + 3) for kk in range(2 * N)]
+
+alpha, beta, int_1 = orthopy.tools.chebyshev(moments)
 alpha = [float(sympy.N(a)) for a in alpha]
 beta = [float(sympy.N(b)) for b in beta]
-points, weights = quadpy.tools.scheme_from_rc(alpha, beta)
+points, weights = quadpy.tools.scheme_from_rc(alpha, beta, int_1)
 ```
 
 Some explanations:
 
- 1. You first need to compute the recurrence coefficients of the corresponding orthogonal polynomials. There are four ways to do that. They all yield the same result when computing in exact arithmetic (which is the default).
+ 1. You first need to compute (by hand) the first 2N moments of quadrature,
+   $$
+   I_k = \int_{-1}^{1} x^2 x^k\, dx
+   $$
+   (Rendered with [Purple Pi](https://github.com/nschloe/purple-pi?activate).)
+   ```python
+   import sympy
+
+   moments = [sympy.S(1 + (-1) ** kk) / (kk + 3) for kk in range(2 * N)]
+   ```
+
+ 2. You then need to compute the recurrence coefficients of the corresponding orthogonal polynomials. There are four ways to do that. They all yield the same result when computing in exact arithmetic (which is the default).
     - **Stieltjes.**
       ```python
       import quadpy
