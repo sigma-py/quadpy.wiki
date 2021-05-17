@@ -14,6 +14,9 @@ scheme = quadpy.e1r2.gauss_hermite(14, mode="mpmath")
 
 mp.dps = 50
 scheme = quadpy.e1r.gauss_laguerre(13, mode="mpmath")
+
+print(scheme.points_symbolic)
+print(scheme.weights_symbolic)
 ```
 
 ### Relevant publications
